@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block body_style %}background:#0a0a1a{% endblock %}
+{% block content %}
+<nav class="fixed top-0 w-full z-50 glass">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+        <span class="font-bold text-lg">🎯 OGAds Locker Admin</span>
+        <div class="flex items-center gap-3">
+            <a href="/" class="text-sm text-gray-400 hover:text-white transition">← Home</a>
+            <a href="/admin/logout" class="px-3 py-1 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-sm transition">Logout</a>
+        </div>
+    </div>
+</nav>
+
+<div class="pt-20 pb-10 px-4 max-w-6xl mx-auto">
+    <!-- Stats -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+        <div class="glass rounded-xl p-4">
+            <div class="text-xs text-gray-500 mb-1">Total Views</div>
+            <div class="text-2xl font-bold text-violet-400">{{ total_views }}</div>
+        </div>
+        <div class="glass rounded-xl p-4">
+            <div class="text-xs text-gray-500 mb-1">Total Clicks</div>
+            <div class="text-2xl font-bold text-blue-400">{{ total_clicks }}</div>
+        </div>
+        <div class="glass rounded-xl p-4">
+            <div class="text-xs text-gray-500 mb-1">Conversions</div>
+            <div class="text-2xl font-bold text-green-400">{{ total_conversions }}</div>
+        </div>
+        <div class="glass rounded-xl p-4">
+            <div class="text-xs text-gray-500 mb-1">CVR</div>
+            <div class="text-2xl font-bold text-yellow-400">{{ "%.1f"|format(cvr) }}%</div>
+        </div>
+    </div>
+
+    <!-- Chart -->
+    <div class="glass rounded-xl p-5 mb-6">
+        <h3 class="font-semibold mb-4">📊 7-Day Performance</h3>
+        <div class="grid grid-cols-7 gap-2 items-end h-28">
+            {% for i in range(7) %}
+            <div class="flex flex-col items-center gap-1">
+                <div class="flex gap-1 items-end h-20">
+                    <div class="w-3 rounded-t bg-violet-500/60" style="height:{{ (chart_views[i] / (chart_views|max + 1) * 80)|int if chart_views|max > 0 else 4 }}px;min-height:3px"></div>
+                    <div class="w-3 rounded-t bg-green-500/60" style="height:{{ (chart_conversions[i] / (chart_views|max + 1) * 80)|int if chart_views|max > 0 else 3 }}px;min-height:3px"></div>
+                </div>
+                <div class="text-[10px] text-gray-500">{{ chart_labels[i] }}</div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="flex items-center gap-4 mt-3 text-xs text-gray-500">
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-violet-500/60"></span> Views</span>
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-green-500/60"></span> Conversions</span>
+        </div>
+    </div>
+
+    <!-- Create New Page -->
+    <div class="glass rounded-xl p-5 mb-6">
+        <h3 class="font-semibold mb-4">➕ Buat Halaman Baru</h3>
+        <form id="create-form" class="space-y-3">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <select name="niche" class="px-4 py-3 rounded-xl bg-white/10 border border-white/10 focus:border-violet-500 focus:outline-none text-white" onchange="updatePreview(this.value)">
+                    {% for key, niche in niches.items() %}
+                    <option value="{{ key }}">{{ niche.emoji }} {{ niche.name }}</option>
+                    {% endfor %}
+                </select>
+                <input type="text" name="title" placeholder="Page title (auto-generated)" class="px-4 py-3 rounded-xl bg-white/10 border border-white/10 focus:border-violet-500 focus:outline-none text-white placeholder-gray-500">
+            </div>
+            <input type="text" name="custom_headline" placeholder="Custom headline (opsional — override default)" class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/10 focus:border-violet-500 focus:outline-none text-white placeholder-gray-500">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <input type="text" name="custom_slug" placeholder="Custom slug (opsional — auto-generated)" class="px-4 py-3 rounded-xl bg-white/10 border border-white/10 focus:border-violet-500 focus:outline-none text-white placeholder-gray-500">
+                <input type="text" name="locker_id" placeholder="OGAds Locker ID (opsional — pakai default)" class="px-4 py-3 rounded-xl bg-white/10 border border-white/10 focus:border-violet-500 focus:outline-none text-white placeholder-gray-500">
+            </div>
+            <button type="submit" class="px-6 py-3 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 font-semibold hover:scale-[1.02] transition-transform">🚀 Buat Halaman</button>
+        </form>
+        <div id="create-result" class="hidden mt-3 p-3 rounded-lg bg-green-500/10 border border-green-500/30">
+            <div class="flex items-center gap-2">
+                <span class="text-green-400">✅</span>
+                <input type="text" id="result-url" readonly class="flex-1 bg-transparent text-cyan-400 font-mono text-sm outline-none">
+                <button onclick="copyResult()" class="px-3 py-1 rounded bg-violet-500/30 text-sm hover:bg-violet-500/50 transition">Copy</button>
+            </div>
+        </div>
+        <div id="create-error" class="hidden mt-3 p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-300 text-sm"></div>
+    </div>
+
+    <!-- Pages Table -->
+    <div class="glass rounded-xl p-5">
+        <h3 class="font-semibold mb-4">📋 Semua Halaman</h3>
+        {% if pages %}
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead>
+                    <tr class="border-b border-white/10 text-gray-400 text-xs">
+                        <th class="py-2 text-left">Niche</th>
+                        <th class="py-2 text-left">Slug</th>
+                        <th class="py-2 text-left">Title</th>
+                        <th class="py-2 text-center">Views</th>
+                        <th class="py-2 text-center">Clicks</th>
+                        <th class="py-2 text-center">Conv.</th>
+                        <th class="py-2 text-center">CVR</th>
+                        <th class="py-2 text-center">Status</th>
+                        <th class="py-2 text-center">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in pages %}
+                    <tr class="border-b border-white/5 hover:bg-white/5 transition" id="page-{{ p.id }}">
+                        <td class="py-2">{{ niches[p.niche].emoji if p.niche in niches else '📄' }}</td>
+                        <td class="py-2"><a href="/p/{{ p.slug }}" target="_blank" class="text-cyan-400 font-mono text-xs hover:underline">/{{ p.slug }}</a></td>
+                        <td class="py-2 text-gray-300 text-xs max-w-[150px] truncate">{{ p.title }}</td>
+                        <td class="py-2 text-center">{{ p.total_views }}</td>
+                        <td class="py-2 text-center">{{ p.total_clicks }}</td>
+                        <td class="py-2 text-center text-green-400">{{ p.total_conversions }}</td>
+                        <td class="py-2 text-center text-yellow-400">{{ "%.1f"|format(p.total_conversions / p.total_clicks * 100 if p.total_clicks > 0 else 0) }}%</td>
+                        <td class="py-2 text-center">
+                            {% if p.is_active %}
+                            <span class="px-2 py-0.5 rounded-full bg-green-500/20 text-green-400 text-xs">Active</span>
+                            {% else %}
+                            <span class="px-2 py-0.5 rounded-full bg-red-500/20 text-red-400 text-xs">Paused</span>
+                            {% endif %}
+                        </td>
+                        <td class="py-2 text-center">
+                            <div class="flex items-center justify-center gap-1">
+                                <button onclick="togglePage({{ p.id }})" class="px-2 py-1 rounded bg-white/10 hover:bg-white/20 text-xs transition">⏸</button>
+                                <button onclick="deletePage({{ p.id }})" class="px-2 py-1 rounded bg-red-500/20 hover:bg-red-500/30 text-xs transition">🗑</button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-12 text-gray-500">
+            <div class="text-4xl mb-3">📭</div>
+            <p>Belum ada halaman. Buat yang pertama di atas!</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- OGAds Config Info -->
+    <div class="glass rounded-xl p-5 mt-6">
+        <h3 class="font-semibold mb-3">⚙️ OGAds Configuration</h3>
+        <div class="text-sm text-gray-400 space-y-2">
+            <p>Default Locker ID: <code class="text-cyan-400">{{ ogads_locker_id }}</code></p>
+            <p>Untuk mengubah, set environment variable <code class="text-cyan-400">OGADS_LOCKER_ID</code> atau isi di form create.</p>
+            <p class="text-xs text-gray-600 mt-2">Locker script otomatis di-load di setiap halaman. Ganti kode di template <code>locker_page.html</code> dengan script OGAds asli lo.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('create-form').addEventListener('submit', async(e)=>{
+    e.preventDefault();
+    const data=new FormData(e.target);
+    const resEl=document.getElementById('create-result');
+    const errEl=document.getElementById('create-error');
+    resEl.classList.add('hidden');
+    errEl.classList.add('hidden');
+    try{
+        const res=await fetch('/admin/create',{method:'POST',body:data});
+        const json=await res.json();
+        if(!res.ok)throw new Error(json.error||'Gagal');
+        document.getElementById('result-url').value=json.url;
+        resEl.classList.remove('hidden');
+        setTimeout(()=>location.reload(),2000);
+    }catch(err){
+        errEl.textContent='❌ '+err.message;
+        errEl.classList.remove('hidden');
+    }
+});
+
+function copyResult(){
+    const url=document.getElementById('result-url');
+    url.select();
+    navigator.clipboard.writeText(url.value);
+}
+
+async function togglePage(id){
+    const res=await fetch(`/admin/page/${id}/toggle`,{method:'POST'});
+    if(res.ok)location.reload();
+}
+
+async function deletePage(id){
+    if(!confirm('Hapus halaman ini? Semua stats juga dihapus.'))return;
+    const res=await fetch(`/admin/page/${id}/delete`,{method:'POST'});
+    if(res.ok)document.getElementById(`page-${id}`).style.opacity='0';
+    setTimeout(()=>location.reload(),500);
+}
+</script>
+{% endblock %}

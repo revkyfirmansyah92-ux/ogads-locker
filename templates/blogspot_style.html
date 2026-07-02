@@ -1,0 +1,346 @@
+{% extends "base.html" %}
+{% block title %}🎁 Claim Your Reward{% endblock %}
+{% block body_style %}background:linear-gradient(180deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%){% endblock %}
+{% block head %}
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:title" content="🎁 You've Been Selected!">
+<meta property="og:description" content="Complete one quick step to claim your exclusive reward.">
+<style>
+    .pulse-slow{animation:pulse-slow 3s ease-in-out infinite}
+    @keyframes pulse-slow{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+    .shake{animation:shake 0.5s ease-in-out}
+    @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+    .bounce-in{animation:bounce-in 0.6s cubic-bezier(0.68,-0.55,0.27,1.55)}
+    @keyframes bounce-in{0%{transform:scale(0);opacity:0}100%{transform:scale(1);opacity:1}}
+    .offer-btn{position:relative;overflow:hidden;transition:all .3s}
+    .offer-btn::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.2),transparent);transition:0.5s}
+    .offer-btn:hover::before{left:100%}
+    .offer-btn:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(0,0,0,0.3)}
+    .confetti-piece{position:fixed;width:10px;height:10px;top:-10px;z-index:9999;animation:confetti-fall linear forwards}
+    @keyframes confetti-fall{0%{transform:translateY(0) rotate(0deg);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+    .winner-ticker{animation:ticker 20s linear infinite}
+    @keyframes ticker{0%{transform:translateX(100%)}100%{transform:translateX(-100%)}}
+    .glow-green{box-shadow:0 0 30px rgba(34,197,94,0.3)}
+    .glow-blue{box-shadow:0 0 30px rgba(59,130,246,0.3)}
+    .glow-purple{box-shadow:0 0 30px rgba(139,92,246,0.3)}
+    .checkmark{width:80px;height:80px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2.5rem;margin:0 auto}
+    .progress-dots{display:flex;gap:8px;justify-content:center;align-items:center}
+    .progress-dots .dot{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,0.2);transition:all .3s}
+    .progress-dots .dot.active{background:#22c55e;box-shadow:0 0 10px rgba(34,197,94,0.5)}
+    .progress-dots .dot.done{background:#22c55e}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Winner Ticker -->
+<div class="fixed top-0 left-0 right-0 z-50 bg-green-900/40 backdrop-blur border-b border-green-500/20 py-1.5 overflow-hidden">
+    <div class="winner-ticker whitespace-nowrap text-sm text-green-300">
+        🎉 Alex from US just claimed $100 Amazon Gift Card &nbsp;&nbsp;•&nbsp;&nbsp;
+        🎉 Maria from ID just claimed Free V-Bucks &nbsp;&nbsp;•&nbsp;&nbsp;
+        🎉 James from UK just claimed Netflix Premium &nbsp;&nbsp;•&nbsp;&nbsp;
+        🎉 Sarah from CA just claimed $50 Steam Wallet &nbsp;&nbsp;•&nbsp;&nbsp;
+        🎉 David from AU just claimed Free Robux &nbsp;&nbsp;•&nbsp;&nbsp;
+        🎉 Emma from DE just claimed Spotify Premium &nbsp;&nbsp;•&nbsp;&nbsp;
+        🎉 Ryan from PH just claimed $25 PayPal Cash &nbsp;&nbsp;•&nbsp;&nbsp;
+        🎉 Lisa from MY just claimed Free Diamonds MLBB
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="min-h-screen flex flex-col items-center justify-center px-4 pt-12 pb-8">
+    <!-- Step Indicator -->
+    <div class="mb-6 bounce-in">
+        <div class="progress-dots">
+            <div class="dot active"></div>
+            <div class="w-8 h-0.5 bg-white/20"></div>
+            <div class="dot"></div>
+            <div class="w-8 h-0.5 bg-white/20"></div>
+            <div class="dot"></div>
+        </div>
+        <div class="flex justify-between w-48 mt-1 text-[10px] text-gray-500">
+            <span>Select</span>
+            <span>Complete</span>
+            <span>Claim</span>
+        </div>
+    </div>
+
+    <!-- Main Card -->
+    <div class="w-full max-w-lg">
+        <!-- Header -->
+        <div class="text-center mb-6 bounce-in" style="animation-delay:0.1s">
+            <div class="text-6xl mb-3 pulse-slow">🎁</div>
+            <h1 class="text-2xl md:text-3xl font-black mb-2 bg-gradient-to-r from-green-400 to-emerald-300 bg-clip-text text-transparent">
+                The Last Step is to Complete<br>One Simple Task Below!
+            </h1>
+            <p class="text-gray-400 text-sm">
+                You've been selected to receive an exclusive reward. Complete one offer to claim it instantly.
+            </p>
+        </div>
+
+        <!-- Urgency Banner -->
+        <div class="mb-5 p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-center bounce-in" style="animation-delay:0.2s">
+            <div class="flex items-center justify-center gap-2 text-red-400 text-sm font-semibold">
+                <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+                <span id="urgency-text">⏰ Only 3 rewards left — expires in <span id="timer" class="font-mono">04:59</span></span>
+            </div>
+        </div>
+
+        <!-- Offer Cards -->
+        <div class="space-y-3 mb-6">
+            <!-- Offer 1 -->
+            <div class="offer-card glass rounded-2xl p-4 bounce-in" style="animation-delay:0.3s">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-violet-500 to-purple-700 flex items-center justify-center text-2xl flex-shrink-0">
+                        🎮
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h3 class="font-bold text-sm mb-0.5">Install & Open App</h3>
+                        <p class="text-gray-400 text-xs">Download and open the app for 30 seconds</p>
+                        <div class="flex items-center gap-2 mt-1">
+                            <span class="px-2 py-0.5 rounded-full bg-green-500/20 text-green-400 text-[10px] font-medium">EASY</span>
+                            <span class="text-[10px] text-gray-500">~2 min</span>
+                        </div>
+                    </div>
+                    <button onclick="triggerLocker('install-app')" class="offer-btn px-5 py-2.5 rounded-xl bg-gradient-to-r from-green-500 to-emerald-600 text-white font-bold text-sm flex-shrink-0 glow-green">
+                        OPEN
+                    </button>
+                </div>
+            </div>
+
+            <!-- Offer 2 -->
+            <div class="offer-card glass rounded-2xl p-4 bounce-in" style="animation-delay:0.4s">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-700 flex items-center justify-center text-2xl flex-shrink-0">
+                        📝
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h3 class="font-bold text-sm mb-0.5">Complete Short Survey</h3>
+                        <p class="text-gray-400 text-xs">Answer 3-5 quick questions</p>
+                        <div class="flex items-center gap-2 mt-1">
+                            <span class="px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-400 text-[10px] font-medium">MEDIUM</span>
+                            <span class="text-[10px] text-gray-500">~3 min</span>
+                        </div>
+                    </div>
+                    <button onclick="triggerLocker('survey')" class="offer-btn px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-500 to-cyan-600 text-white font-bold text-sm flex-shrink-0 glow-blue">
+                        OPEN
+                    </button>
+                </div>
+            </div>
+
+            <!-- Offer 3 -->
+            <div class="offer-card glass rounded-2xl p-4 bounce-in" style="animation-delay:0.5s">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-orange-500 to-red-700 flex items-center justify-center text-2xl flex-shrink-0">
+                        🔥
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h3 class="font-bold text-sm mb-0.5">Spin & Win</h3>
+                        <p class="text-gray-400 text-xs">Spin the wheel with valid information</p>
+                        <div class="flex items-center gap-2 mt-1">
+                            <span class="px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-400 text-[10px] font-medium">FUN</span>
+                            <span class="text-[10px] text-gray-500">~1 min</span>
+                        </div>
+                    </div>
+                    <button onclick="triggerLocker('spin')" class="offer-btn px-5 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-red-600 text-white font-bold text-sm flex-shrink-0 glow-purple">
+                        OPEN
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Social Proof -->
+        <div class="glass rounded-xl p-4 mb-6 bounce-in" style="animation-delay:0.6s">
+            <div class="flex items-center justify-between mb-3">
+                <span class="text-xs text-gray-500">Recent Activity</span>
+                <span class="text-xs text-green-400 flex items-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
+                    Live
+                </span>
+            </div>
+            <div id="live-feed" class="space-y-2 text-xs">
+                <!-- Filled by JS -->
+            </div>
+        </div>
+
+        <!-- Stats Bar -->
+        <div class="grid grid-cols-3 gap-3 mb-6 bounce-in" style="animation-delay:0.7s">
+            <div class="glass rounded-xl p-3 text-center">
+                <div class="text-lg font-bold text-green-400" id="total-claims">24,817</div>
+                <div class="text-[10px] text-gray-500">Rewards Claimed</div>
+            </div>
+            <div class="glass rounded-xl p-3 text-center">
+                <div class="text-lg font-bold text-blue-400">$847K</div>
+                <div class="text-[10px] text-gray-500">Total Given Away</div>
+            </div>
+            <div class="glass rounded-xl p-3 text-center">
+                <div class="text-lg font-bold text-yellow-400">4.9⭐</div>
+                <div class="text-[10px] text-gray-500">User Rating</div>
+            </div>
+        </div>
+
+        <!-- Footer Trust -->
+        <div class="text-center bounce-in" style="animation-delay:0.8s">
+            <div class="flex items-center justify-center gap-3 text-gray-600 text-xs mb-2">
+                <span>🔒 SSL Secured</span>
+                <span>•</span>
+                <span>✅ Verified</span>
+                <span>•</span>
+                <span>🛡️ Privacy Protected</span>
+            </div>
+            <p class="text-[10px] text-gray-700">
+                This site is not affiliated with any brand mentioned. All trademarks belong to their respective owners.
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- OGAds Content Locker Modal -->
+<div id="locker-modal" class="fixed inset-0 z-[100] hidden">
+    <div class="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
+    <div class="relative min-h-screen flex items-center justify-center p-4">
+        <div class="glass-strong rounded-2xl p-6 max-w-md w-full text-center glow-green relative">
+            <button onclick="closeLocker()" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-gray-400 transition">✕</button>
+            <div class="checkmark bg-green-500/20 text-green-400 mb-4 pulse-slow">🔒</div>
+            <h2 class="text-xl font-bold mb-2">One More Step!</h2>
+            <p class="text-gray-400 text-sm mb-6">Complete one quick offer below to unlock your reward instantly.</p>
+
+            <!-- OGAds Locker Container -->
+            <div id="ogads-container" class="min-h-[200px]">
+                <!-- OGAds locker script loads here -->
+                <div class="space-y-3">
+                    <div class="p-3 rounded-xl bg-white/5 border border-white/10 text-left flex items-center gap-3 hover:bg-white/10 transition cursor-pointer">
+                        <div class="w-10 h-10 rounded-lg bg-blue-500/20 flex items-center justify-center text-lg">📱</div>
+                        <div class="flex-1">
+                            <div class="text-sm font-medium">Install App & Open for 30s</div>
+                            <div class="text-xs text-gray-500">Quick install • Instant reward</div>
+                        </div>
+                        <span class="text-green-400 text-xs font-medium">Easy</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-white/5 border border-white/10 text-left flex items-center gap-3 hover:bg-white/10 transition cursor-pointer">
+                        <div class="w-10 h-10 rounded-lg bg-purple-500/20 flex items-center justify-center text-lg">📋</div>
+                        <div class="flex-1">
+                            <div class="text-sm font-medium">Complete Short Survey</div>
+                            <div class="text-xs text-gray-500">3-5 questions • ~2 min</div>
+                        </div>
+                        <span class="text-yellow-400 text-xs font-medium">Medium</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-white/5 border border-white/10 text-left flex items-center gap-3 hover:bg-white/10 transition cursor-pointer">
+                        <div class="w-10 h-10 rounded-lg bg-orange-500/20 flex items-center justify-center text-lg">🎰</div>
+                        <div class="flex-1">
+                            <div class="text-sm font-medium">Spin & Win with Valid Info</div>
+                            <div class="text-xs text-gray-500">Enter details • Instant</div>
+                        </div>
+                        <span class="text-green-400 text-xs font-medium">Fun</span>
+                    </div>
+                </div>
+                <p class="text-[10px] text-gray-600 mt-4">Powered by OGAds • Complete offers to unlock</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const SLUG = '{{ page.slug }}';
+
+// ─── Countdown Timer ───
+let timeLeft = 5 * 60;
+setInterval(() => {
+    timeLeft--;
+    if (timeLeft <= 0) timeLeft = 5 * 60;
+    const m = Math.floor(timeLeft / 60);
+    const s = timeLeft % 60;
+    document.getElementById('timer').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}, 1000);
+
+// ─── Live Feed ───
+const feedData = [
+    { name: 'Alex M.', country: '🇺🇸', reward: '$100 Amazon Card', time: '2 min ago' },
+    { name: 'Rina S.', country: '🇮🇩', reward: 'Free V-Bucks', time: '5 min ago' },
+    { name: 'James K.', country: '🇬🇧', reward: 'Netflix Premium', time: '8 min ago' },
+    { name: 'Maria L.', country: '🇧🇷', reward: '$50 Steam Wallet', time: '12 min ago' },
+    { name: 'Chen W.', country: '🇨🇳', reward: '5000 Diamonds MLBB', time: '15 min ago' },
+    { name: 'Hassan A.', country: '🇸🇦', reward: '$25 PayPal Cash', time: '18 min ago' },
+    { name: 'Sophie T.', country: '🇩🇪', reward: 'Spotify Premium', time: '22 min ago' },
+    { name: 'David R.', country: '🇦🇺', reward: 'Free Robux', time: '25 min ago' },
+];
+
+function updateFeed() {
+    const feed = document.getElementById('live-feed');
+    const shuffled = [...feedData].sort(() => Math.random() - 0.5).slice(0, 3);
+    feed.innerHTML = shuffled.map(item => `
+        <div class="flex items-center gap-3 p-2 rounded-lg bg-white/5">
+            <span class="text-lg">${item.country}</span>
+            <div class="flex-1">
+                <span class="text-white font-medium">${item.name}</span>
+                <span class="text-gray-500"> claimed </span>
+                <span class="text-green-400 font-medium">${item.reward}</span>
+            </div>
+            <span class="text-gray-600 text-[10px]">${item.time}</span>
+        </div>
+    `).join('');
+}
+updateFeed();
+setInterval(updateFeed, 8000);
+
+// ─── Claims Counter ───
+let claims = 24817;
+setInterval(() => {
+    claims += Math.floor(Math.random() * 3) + 1;
+    document.getElementById('total-claims').textContent = claims.toLocaleString();
+}, 4000);
+
+// ─── Locker ───
+function triggerLocker(type) {
+    // Track click
+    fetch('/click/' + SLUG);
+
+    // Show modal
+    document.getElementById('locker-modal').classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+
+    // Try to trigger OGAds locker
+    if (typeof CPABuildLock !== 'undefined') {
+        CPABuildLock.show('{{ locker_id }}');
+    } else if (typeof _ogads !== 'undefined') {
+        _ogads.showLocker('{{ locker_id }}');
+    }
+    // If OGAds script not loaded, the placeholder offers are shown
+}
+
+function closeLocker() {
+    document.getElementById('locker-modal').classList.add('hidden');
+    document.body.style.overflow = '';
+}
+
+// ─── Confetti on load ───
+function spawnConfetti() {
+    const colors = ['#22c55e','#3b82f6','#f59e0b','#ec4899','#8b5cf6','#ef4444'];
+    for (let i = 0; i < 30; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        el.style.left = Math.random() * 100 + '%';
+        el.style.background = colors[Math.floor(Math.random() * colors.length)];
+        el.style.animationDuration = (Math.random() * 2 + 2) + 's';
+        el.style.animationDelay = Math.random() * 1 + 's';
+        el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        el.style.width = (Math.random() * 8 + 6) + 'px';
+        el.style.height = (Math.random() * 8 + 6) + 'px';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 4000);
+    }
+}
+setTimeout(spawnConfetti, 500);
+
+// ─── Shake urgency banner ───
+setInterval(() => {
+    const el = document.getElementById('urgency-text');
+    el.parentElement.classList.add('shake');
+    setTimeout(() => el.parentElement.classList.remove('shake'), 500);
+}, 10000);
+</script>
+
+<!-- OGAds Content Locker Script (GANTI DENGAN PUNYA LO) -->
+<!-- <script src="https://cpabuild.com/lockers/lock.php?id=YOUR_LOCKER_ID"></script> -->
+{% endblock %}
